@@ -6,43 +6,44 @@ import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.content.pm.ResolveInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val fondo = Color.rgb(3, 7, 19)
-    private val colorPanel = Color.rgb(11, 24, 46)
-    private val panelClaro = Color.rgb(16, 38, 69)
-    private val azul = Color.rgb(0, 145, 255)
-    private val celeste = Color.rgb(0, 210, 255)
+    private val fondo = Color.rgb(3, 7, 17)
+    private val panel = Color.rgb(9, 19, 37)
+    private val panel2 = Color.rgb(13, 30, 55)
+    private val azul = Color.rgb(0, 135, 255)
+    private val cyan = Color.rgb(0, 215, 255)
     private val blanco = Color.WHITE
-    private val gris = Color.rgb(170, 188, 210)
+    private val gris = Color.rgb(155, 177, 205)
 
     private lateinit var contenido: LinearLayout
-    private lateinit var estadoBateria: TextView
-    private lateinit var estadoMemoria: TextView
+    private lateinit var bateriaTexto: TextView
+    private lateinit var ramTexto: TextView
+    private lateinit var cantidadTexto: TextView
 
-    private var seccionActual = "Inicio"
-    private var perfilActual = "Equilibrado"
+    private var seccion = "Inicio"
+    private var perfil = "Equilibrado"
 
     private val preferencias by lazy {
         getSharedPreferences("xarena_juegos", MODE_PRIVATE)
     }
 
-    private fun dp(valor: Int): Int =
-        (valor * resources.displayMetrics.density).toInt()
+    private fun dp(v: Int): Int =
+        (v * resources.displayMetrics.density).toInt()
 
-    private fun fondoRedondeado(
+    private fun fondo(
         color: Int,
-        radio: Int = 18,
-        borde: Int = Color.rgb(28, 75, 130)
+        radio: Int = 16,
+        borde: Int = Color.rgb(25, 75, 125)
     ): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
@@ -51,60 +52,60 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun texto(
+    private fun etiqueta(
         valor: String,
-        tamano: Float,
+        size: Float,
         color: Int = blanco,
-        negrita: Boolean = false
+        bold: Boolean = false
     ): TextView {
         return TextView(this).apply {
             text = valor
-            textSize = tamano
+            textSize = size
             setTextColor(color)
-            if (negrita) setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
+            if (bold) setTypeface(null, Typeface.BOLD)
         }
     }
 
     private fun boton(
         valor: String,
         accion: () -> Unit,
-        seleccionado: Boolean = false
+        activo: Boolean = false
     ): TextView {
         return TextView(this).apply {
             text = valor
             textSize = 12f
-            setTextColor(blanco)
             gravity = Gravity.CENTER
-            setPadding(dp(15), dp(10), dp(15), dp(10))
-            background = fondoRedondeado(
-                if (seleccionado) azul else panelClaro,
-                22
+            setTextColor(blanco)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = fondo(
+                if (activo) azul else panel2,
+                12
             )
+            isClickable = true
             setOnClickListener { accion() }
         }
     }
 
-    private fun espacio(alto: Int): TextView {
-        return TextView(this).apply {
+    private fun panelVertical(): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = fondo(panel, 17)
+        }
+    }
+
+    private fun espacio(width: Int, height: Int): View {
+        return View(this).apply {
             layoutParams = LinearLayout.LayoutParams(
-                1,
-                dp(alto)
+                dp(width), dp(height)
             )
         }
     }
 
-    private fun titulo(valor: String): TextView {
-        return texto(valor, 18f, blanco, true).apply {
-            setPadding(0, dp(7), 0, dp(7))
-        }
-    }
-
-    private fun crearPanel(): LinearLayout {
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(13), dp(15), dp(13))
-            background = fondoRedondeado(colorPanel, 18)
+    private fun titulo(text: String): TextView {
+        return etiqueta(text, 17f, blanco, true).apply {
+            setPadding(0, dp(5), 0, dp(9))
         }
     }
 
@@ -114,12 +115,18 @@ class MainActivity : Activity() {
         window.statusBarColor = fondo
         window.navigationBarColor = fondo
 
-        construirEstructura()
-        mostrarSeccion("Inicio")
+        construirInterfaz()
+        mostrar("Inicio")
     }
 
-    private fun construirEstructura() {
+    override fun onResume() {
+        super.onResume()
+        if (::contenido.isInitialized) {
+            if (seccion == "Inicio") mostrar("Inicio")
+        }
+    }
 
+    private fun construirInterfaz() {
         val raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(fondo)
@@ -128,59 +135,80 @@ class MainActivity : Activity() {
         val encabezado = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(8))
-            setBackgroundColor(Color.rgb(5, 14, 30))
+            setPadding(dp(20), 0, dp(20), 0)
+            setBackgroundColor(Color.rgb(5, 13, 27))
         }
 
         val marca = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
 
-        marca.addView(texto("✦ XARENA", 20f, blanco, true))
-        marca.addView(texto("CENTRO DE JUEGOS", 9f, celeste, true))
+        marca.addView(etiqueta("✦ XARENA", 21f, blanco, true))
+        marca.addView(etiqueta("CENTRO GAMING", 9f, cyan, true))
 
         encabezado.addView(
             marca,
-            LinearLayout.LayoutParams(0, dp(43), 1f)
+            LinearLayout.LayoutParams(0, dp(55), 1f)
         )
 
         encabezado.addView(
-            texto("● XARENA GAMING", 10f, celeste, true)
+            etiqueta("● SISTEMA GAMING", 10f, cyan, true)
         )
 
         raiz.addView(
             encabezado,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(57)
-            )
+            LinearLayout.LayoutParams(-1, dp(62))
         )
 
-        val navegacion = LinearLayout(this).apply {
+        val cuerpo = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(7), dp(12), dp(7))
-            setBackgroundColor(Color.rgb(7, 17, 34))
         }
 
-        val opciones = listOf(
-            "Inicio",
-            "Juegos",
-            "X-Boost",
-            "Herramientas",
-            "Ajustes"
+        val menu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(13), dp(10), dp(10))
+            setBackgroundColor(Color.rgb(5, 13, 27))
+        }
+
+        menu.addView(
+            etiqueta("MENÚ", 10f, gris, true).apply {
+                setPadding(dp(8), dp(5), 0, dp(12))
+            }
         )
 
-        opciones.forEach { opcion ->
-            navegacion.addView(
-                boton(opcion, { mostrarSeccion(opcion) }),
-                LinearLayout.LayoutParams(0, dp(38), 1f).apply {
-                    setMargins(dp(3), 0, dp(3), 0)
+        val opciones = listOf(
+            "⌂   INICIO",
+            "▦   JUEGOS",
+            "⚡   X-BOOST",
+            "◈   HERRAMIENTAS",
+            "⚙   AJUSTES"
+        )
+
+        val nombres = listOf(
+            "Inicio", "Juegos", "X-Boost",
+            "Herramientas", "Ajustes"
+        )
+
+        opciones.forEachIndexed { i, opcion ->
+            menu.addView(
+                boton(opcion, { mostrar(nombres[i]) }, false),
+                LinearLayout.LayoutParams(-1, dp(45)).apply {
+                    setMargins(0, 0, 0, dp(7))
                 }
             )
         }
 
-        raiz.addView(navegacion)
+        val pie = View(this)
+        menu.addView(
+            pie,
+            LinearLayout.LayoutParams(1, 0, 1f)
+        )
+        menu.addView(etiqueta("XARENA GAMING", 9f, cyan, true))
+
+        cuerpo.addView(
+            menu,
+            LinearLayout.LayoutParams(dp(160), -1)
+        )
 
         val desplazamiento = ScrollView(this).apply {
             isFillViewport = true
@@ -189,171 +217,181 @@ class MainActivity : Activity() {
 
         contenido = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(13), dp(18), dp(18))
+            setPadding(dp(17), dp(13), dp(17), dp(18))
         }
 
         desplazamiento.addView(contenido)
 
-        raiz.addView(
+        cuerpo.addView(
             desplazamiento,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
+            LinearLayout.LayoutParams(0, -1, 1f)
+        )
+
+        raiz.addView(
+            cuerpo,
+            LinearLayout.LayoutParams(-1, 0, 1f)
         )
 
         setContentView(raiz)
     }
 
-    private fun mostrarSeccion(seccion: String) {
-        seccionActual = seccion
+    private fun mostrar(nombre: String) {
+        seccion = nombre
         contenido.removeAllViews()
 
-        when (seccion) {
-            "Inicio" -> mostrarInicio()
-            "Juegos" -> mostrarBiblioteca()
-            "X-Boost" -> mostrarXBoost()
-            "Herramientas" -> mostrarHerramientas()
-            "Ajustes" -> mostrarAjustes()
+        when (nombre) {
+            "Inicio" -> inicio()
+            "Juegos" -> juegos()
+            "X-Boost" -> boost()
+            "Herramientas" -> herramientas()
+            "Ajustes" -> ajustes()
         }
     }
 
-    private fun mostrarInicio() {
-
-        val juegos = obtenerJuegos()
+    private fun inicio() {
+        val lista = obtenerJuegos()
 
         contenido.addView(
-            texto("BIENVENIDO A TU ZONA DE JUEGO", 11f, celeste, true)
+            etiqueta("BIENVENIDO A XARENA GAMING", 11f, cyan, true)
         )
-        contenido.addView(espacio(7))
+        contenido.addView(espacio(0, 5))
         contenido.addView(
-            texto("TU EXPERIENCIA GAMING", 25f, blanco, true)
+            etiqueta("TU ESPACIO DE JUEGO", 25f, blanco, true)
         )
-        contenido.addView(espacio(13))
+        contenido.addView(espacio(0, 12))
 
-        val destacado = crearPanel().apply {
-            background = fondoRedondeado(
-                Color.rgb(10, 39, 78),
-                22,
-                Color.rgb(25, 103, 180)
-            )
-            elevation = dp(3).toFloat()
+        val zona = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
         }
 
-        destacado.addView(
-            texto("✦ XARENA GAME SPACE", 12f, celeste, true)
-        )
-        destacado.addView(espacio(9))
-        destacado.addView(
-            texto(
-                if (juegos.isEmpty()) "Tu espacio de juego está listo"
-                else "Tus juegos, siempre a tu alcance",
-                21f,
-                blanco,
-                true
+        val principal = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(17), dp(20), dp(17))
+            background = fondo(
+                Color.rgb(7, 35, 73),
+                20,
+                Color.rgb(0, 125, 230)
             )
+        }
+
+        principal.addView(
+            etiqueta("✦ XARENA GAME SPACE", 12f, cyan, true)
         )
-        destacado.addView(espacio(5))
-        destacado.addView(
-            texto(
-                if (juegos.isEmpty())
-                    "Añade tus juegos y comienza a organizar tu biblioteca."
-                else
-                    "${juegos.size} juegos disponibles en tu biblioteca.",
+        principal.addView(espacio(0, 12))
+        principal.addView(
+            etiqueta("TODO LISTO\nPARA JUGAR", 26f, blanco, true)
+        )
+        principal.addView(espacio(0, 7))
+        principal.addView(
+            etiqueta(
+                "${lista.size} juegos en tu biblioteca",
                 12f,
                 gris
             )
         )
-        destacado.addView(espacio(15))
-
-        destacado.addView(
+        principal.addView(espacio(0, 16))
+        principal.addView(
             boton(
-                if (juegos.isEmpty()) "+ AÑADIR JUEGO"
-                else "▶ INICIAR ${juegos.first().loadLabel(packageManager)}",
+                if (lista.isEmpty()) "+ AÑADIR JUEGO"
+                else "▶ INICIAR ${lista[0].loadLabel(packageManager)}",
                 {
-                    if (juegos.isEmpty()) {
-                        mostrarSelectorJuegos()
-                    } else {
-                        abrirJuego(juegos.first().activityInfo.packageName)
-                    }
+                    if (lista.isEmpty()) selector()
+                    else abrirJuego(lista[0].activityInfo.packageName)
                 },
                 true
             )
         )
 
-        contenido.addView(destacado)
-        contenido.addView(espacio(13))
-        contenido.addView(titulo("ESTADO DEL DISPOSITIVO"))
+        zona.addView(
+            principal,
+            LinearLayout.LayoutParams(0, dp(205), 1.65f).apply {
+                setMargins(0, 0, dp(10), 0)
+            }
+        )
 
-        val indicadores = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val columna = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
         }
 
-        val bateriaPanel = crearPanel()
-        bateriaPanel.addView(texto("BATERÍA", 10f, celeste, true))
-        estadoBateria = texto("--", 21f, blanco, true)
-        bateriaPanel.addView(estadoBateria)
-        bateriaPanel.addView(texto("Nivel del dispositivo", 10f, gris))
+        val estado = panelVertical()
+        estado.addView(etiqueta("ESTADO DEL DISPOSITIVO", 11f, cyan, true))
+        estado.addView(espacio(0, 9))
 
-        val memoriaPanel = crearPanel()
-        memoriaPanel.addView(texto("MEMORIA RAM", 10f, celeste, true))
-        estadoMemoria = texto("--", 21f, blanco, true)
-        memoriaPanel.addView(estadoMemoria)
-        memoriaPanel.addView(texto("Memoria disponible", 10f, gris))
+        bateriaTexto = etiqueta("--", 22f, blanco, true)
+        estado.addView(etiqueta("BATERÍA", 10f, gris, true))
+        estado.addView(bateriaTexto)
+        estado.addView(espacio(0, 8))
 
-        indicadores.addView(
-            bateriaPanel,
-            LinearLayout.LayoutParams(0, dp(91), 1f).apply {
-                setMargins(0, 0, dp(7), 0)
+        ramTexto = etiqueta("--", 22f, blanco, true)
+        estado.addView(etiqueta("RAM DISPONIBLE", 10f, gris, true))
+        estado.addView(ramTexto)
+
+        columna.addView(
+            estado,
+            LinearLayout.LayoutParams(-1, 0, 1f)
+        )
+
+        val cpu = panelVertical()
+        cpu.addView(etiqueta("PROCESADOR", 10f, cyan, true))
+        cpu.addView(espacio(0, 5))
+        cpu.addView(
+            etiqueta("Lectura no disponible", 12f, gris)
+        )
+        columna.addView(
+            cpu,
+            LinearLayout.LayoutParams(-1, 0, 1f).apply {
+                setMargins(0, dp(8), 0, 0)
             }
         )
 
-        indicadores.addView(
-            memoriaPanel,
-            LinearLayout.LayoutParams(0, dp(91), 1f).apply {
-                setMargins(dp(7), 0, 0, 0)
-            }
+        zona.addView(
+            columna,
+            LinearLayout.LayoutParams(0, dp(205), 1f)
         )
 
-        contenido.addView(indicadores)
-        actualizarIndicadores()
-        contenido.addView(espacio(12))
-        contenido.addView(titulo("PERFIL DE JUEGO"))
+        contenido.addView(zona)
+        actualizarEstado()
 
-        val perfil = crearPanel().apply {
+        contenido.addView(espacio(0, 15))
+
+        val filaTitulo = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        perfil.addView(
-            texto("◈ $perfilActual", 16f, celeste, true),
-            LinearLayout.LayoutParams(0, dp(42), 1f)
+        filaTitulo.addView(
+            titulo("MIS JUEGOS"),
+            LinearLayout.LayoutParams(0, dp(35), 1f)
         )
-
-        perfil.addView(
-            boton("CONFIGURAR", {
-                mostrarSeccion("X-Boost")
-            })
+        filaTitulo.addView(
+            boton("VER TODOS →", { mostrar("Juegos") })
         )
+        contenido.addView(filaTitulo)
 
-        contenido.addView(perfil)
-        contenido.addView(espacio(12))
-        contenido.addView(titulo("MIS JUEGOS"))
-
-        if (juegos.isEmpty()) {
-            contenido.addView(
-                texto("Todavía no tienes juegos añadidos.", 13f, gris)
+        if (lista.isEmpty()) {
+            val vacio = panelVertical()
+            vacio.addView(
+                etiqueta("TU BIBLIOTECA ESTÁ VACÍA", 14f, blanco, true)
             )
+            vacio.addView(espacio(0, 5))
+            vacio.addView(
+                etiqueta("Añade tus juegos para comenzar.", 12f, gris)
+            )
+            vacio.addView(espacio(0, 10))
+            vacio.addView(
+                boton("+ AÑADIR JUEGO", { selector() }, true)
+            )
+            contenido.addView(vacio)
         } else {
-            val filaJuegos = LinearLayout(this).apply {
+            val fila = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
 
-            juegos.take(5).forEach {
-                filaJuegos.addView(
-                    crearTarjetaJuego(it),
-                    LinearLayout.LayoutParams(dp(145), dp(145)).apply {
+            lista.take(8).forEach { juego ->
+                fila.addView(
+                    tarjetaJuego(juego),
+                    LinearLayout.LayoutParams(dp(135), dp(140)).apply {
                         setMargins(0, 0, dp(9), 0)
                     }
                 )
@@ -362,49 +400,48 @@ class MainActivity : Activity() {
             contenido.addView(
                 HorizontalScrollView(this).apply {
                     isHorizontalScrollBarEnabled = false
-                    addView(filaJuegos)
+                    addView(fila)
                 }
             )
         }
 
-        contenido.addView(espacio(10))
-        contenido.addView(
-            boton("VER TODA LA BIBLIOTECA →", {
-                mostrarSeccion("Juegos")
-            })
+        contenido.addView(espacio(0, 15))
+
+        val perfilPanel = panelVertical()
+        perfilPanel.orientation = LinearLayout.HORIZONTAL
+        perfilPanel.gravity = Gravity.CENTER_VERTICAL
+        perfilPanel.addView(
+            etiqueta("◈ PERFIL: $perfil", 13f, cyan, true),
+            LinearLayout.LayoutParams(0, dp(42), 1f)
         )
+        perfilPanel.addView(
+            boton("CONFIGURAR", { mostrar("X-Boost") })
+        )
+        contenido.addView(perfilPanel)
     }
 
-    private fun mostrarBiblioteca() {
-
-        contenido.addView(texto("BIBLIOTECA DE JUEGOS", 23f, blanco, true))
+    private fun juegos() {
+        contenido.addView(etiqueta("BIBLIOTECA", 25f, blanco, true))
         contenido.addView(
-            texto("Tus juegos instalados en un solo lugar.", 12f, gris)
+            etiqueta("TODOS TUS JUEGOS EN UN SOLO LUGAR", 10f, cyan, true)
         )
-        contenido.addView(espacio(12))
-
-        contenido.addView(
-            boton("+ AÑADIR JUEGO", {
-                mostrarSelectorJuegos()
-            }, true)
-        )
-
-        contenido.addView(espacio(13))
-
-        val juegos = obtenerJuegos()
+        contenido.addView(espacio(0, 12))
 
         contenido.addView(
-            texto("${juegos.size} JUEGOS DISPONIBLES", 13f, celeste, true)
+            boton("+ AÑADIR A LA BIBLIOTECA", { selector() }, true)
         )
-        contenido.addView(espacio(9))
+        contenido.addView(espacio(0, 12))
 
-        if (juegos.isEmpty()) {
+        val lista = obtenerJuegos()
+
+        contenido.addView(
+            etiqueta("${lista.size} JUEGOS DISPONIBLES", 12f, cyan, true)
+        )
+        contenido.addView(espacio(0, 9))
+
+        if (lista.isEmpty()) {
             contenido.addView(
-                texto(
-                    "Tu biblioteca está vacía. Añade un juego para comenzar.",
-                    14f,
-                    gris
-                )
+                etiqueta("Todavía no has añadido juegos.", 13f, gris)
             )
             return
         }
@@ -413,11 +450,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        juegos.forEach {
+        lista.forEach { juego ->
             fila.addView(
-                crearTarjetaJuego(it),
-                LinearLayout.LayoutParams(dp(165), dp(155)).apply {
-                    setMargins(0, 0, dp(10), dp(8))
+                tarjetaJuego(juego),
+                LinearLayout.LayoutParams(dp(145), dp(150)).apply {
+                    setMargins(0, 0, dp(10), dp(9))
                 }
             )
         }
@@ -430,8 +467,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun crearTarjetaJuego(juego: ResolveInfo): LinearLayout {
-
+    private fun tarjetaJuego(juego: ResolveInfo): LinearLayout {
         val paquete = juego.activityInfo.packageName
         val nombre = juego.loadLabel(packageManager).toString()
 
@@ -439,7 +475,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(9), dp(9), dp(9), dp(9))
-            background = fondoRedondeado(panelClaro, 17)
+            background = fondo(panel2, 16)
             setOnClickListener { abrirJuego(paquete) }
         }
 
@@ -448,30 +484,24 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
 
-        tarjeta.addView(icono, LinearLayout.LayoutParams(dp(55), dp(55)))
-        tarjeta.addView(espacio(6))
-
+        tarjeta.addView(icono, LinearLayout.LayoutParams(dp(53), dp(53)))
+        tarjeta.addView(espacio(0, 6))
         tarjeta.addView(
-            texto(nombre, 13f, blanco, true).apply {
+            etiqueta(nombre, 12f, blanco, true).apply {
                 gravity = Gravity.CENTER
                 maxLines = 2
             }
         )
-
-        tarjeta.addView(espacio(5))
-        tarjeta.addView(
-            texto("▶ ABRIR", 10f, celeste, true).apply {
-                gravity = Gravity.CENTER
-            }
-        )
+        tarjeta.addView(espacio(0, 5))
+        tarjeta.addView(etiqueta("▶ INICIAR", 10f, cyan, true))
 
         tarjeta.setOnLongClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Administrar juego")
-                .setMessage("¿Quieres quitar $nombre de tu biblioteca?")
+                .setMessage("¿Quitar $nombre de tu biblioteca?")
                 .setPositiveButton("Quitar") { _, _ ->
                     quitarJuego(paquete)
-                    mostrarSeccion(seccionActual)
+                    mostrar(seccion)
                 }
                 .setNegativeButton("Cancelar", null)
                 .show()
@@ -481,96 +511,47 @@ class MainActivity : Activity() {
         return tarjeta
     }
 
-    private fun mostrarXBoost() {
-
-        contenido.addView(texto("X-BOOST", 26f, blanco, true))
+    private fun boost() {
+        contenido.addView(etiqueta("X-BOOST", 26f, blanco, true))
         contenido.addView(
-            texto("CENTRO DE CONFIGURACIÓN GAMING", 10f, celeste, true)
+            etiqueta("CENTRO DE EXPERIENCIA GAMING", 10f, cyan, true)
         )
-        contenido.addView(espacio(12))
+        contenido.addView(espacio(0, 12))
 
-        val panelPrincipal = crearPanel()
-        panelPrincipal.addView(texto("ELIGE TU PERFIL", 14f, celeste, true))
-        panelPrincipal.addView(espacio(8))
-        panelPrincipal.addView(
-            texto(
-                "Selecciona el perfil que quieres utilizar dentro de XARENA.",
-                12f,
-                gris
-            )
+        val principal = panelVertical()
+        principal.addView(etiqueta("PERFILES DE JUEGO", 14f, cyan, true))
+        principal.addView(espacio(0, 8))
+        principal.addView(
+            etiqueta("Selecciona el perfil de tu preferencia.", 12f, gris)
         )
-        panelPrincipal.addView(espacio(14))
+        principal.addView(espacio(0, 13))
 
-        val perfiles = listOf("Ahorro", "Equilibrado", "Rendimiento")
-
-        perfiles.forEach { perfil ->
-            val nombreBoton = when (perfil) {
-                "Ahorro" -> "◉ MODO AHORRO"
-                "Equilibrado" -> "◈ MODO EQUILIBRADO"
-                else -> "⚡ MODO RENDIMIENTO"
+        listOf("Ahorro", "Equilibrado", "Rendimiento").forEach {
+            val nombre = when (it) {
+                "Ahorro" -> "◉  MODO AHORRO"
+                "Equilibrado" -> "◈  MODO EQUILIBRADO"
+                else -> "⚡  MODO RENDIMIENTO"
             }
 
-            panelPrincipal.addView(
-                boton(
-                    nombreBoton,
-                    {
-                        perfilActual = perfil
-                        mostrarSeccion("X-Boost")
-                    },
-                    perfilActual == perfil
-                )
+            principal.addView(
+                boton(nombre, {
+                    perfil = it
+                    mostrar("X-Boost")
+                }, perfil == it)
             )
-            panelPrincipal.addView(espacio(8))
+            principal.addView(espacio(0, 8))
         }
 
-        contenido.addView(panelPrincipal)
-        contenido.addView(espacio(12))
+        contenido.addView(principal)
+        contenido.addView(espacio(0, 12))
 
-        val aviso = crearPanel()
-        aviso.addView(texto("INFORMACIÓN IMPORTANTE", 12f, celeste, true))
-        aviso.addView(espacio(6))
-        aviso.addView(
-            texto(
-                "Estos perfiles guardan tu selección dentro de XARENA. " +
-                "Todavía no modifican directamente la CPU, la GPU, " +
-                "la frecuencia de pantalla ni la temperatura del teléfono.",
-                12f,
-                gris
-            )
-        )
-        contenido.addView(aviso)
-    }
-
-    private fun mostrarHerramientas() {
-
-        contenido.addView(texto("HERRAMIENTAS GAMING", 23f, blanco, true))
-        contenido.addView(
-            texto("Accesos rápidos de XARENA.", 12f, gris)
-        )
-        contenido.addView(espacio(13))
-
-        val herramientas = listOf(
-            "Mi biblioteca" to { mostrarSeccion("Juegos") },
-            "Añadir juego" to { mostrarSelectorJuegos() },
-            "Actualizar biblioteca" to { mostrarSeccion("Juegos") },
-            "Configuración" to { mostrarSeccion("Ajustes") }
-        )
-
-        herramientas.forEach { herramienta ->
-            val tarjeta = crearPanel()
-            tarjeta.addView(
-                boton(herramienta.first, herramienta.second, true)
-            )
-            contenido.addView(tarjeta)
-            contenido.addView(espacio(9))
-        }
-
-        val nota = crearPanel()
-        nota.addView(texto("PRÓXIMAS FUNCIONES", 12f, celeste, true))
-        nota.addView(espacio(6))
+        val nota = panelVertical()
+        nota.addView(etiqueta("INFORMACIÓN DEL SISTEMA", 12f, cyan, true))
+        nota.addView(espacio(0, 7))
         nota.addView(
-            texto(
-                "Estamos preparando herramientas adicionales compatibles con tu dispositivo.",
+            etiqueta(
+                "Los perfiles guardan tu selección. No modifican directamente " +
+                "la frecuencia de CPU, GPU, temperatura ni la potencia del teléfono.",
                 12f,
                 gris
             )
@@ -578,36 +559,60 @@ class MainActivity : Activity() {
         contenido.addView(nota)
     }
 
-    private fun mostrarAjustes() {
-
-        contenido.addView(texto("AJUSTES DE XARENA", 23f, blanco, true))
-        contenido.addView(espacio(12))
-
-        val informacion = crearPanel()
-        informacion.addView(texto("XARENA GAMING", 18f, celeste, true))
-        informacion.addView(espacio(7))
-        informacion.addView(texto("Centro de juegos para Android", 13f, blanco))
-        informacion.addView(texto("Versión 1.1", 11f, gris))
-
-        contenido.addView(informacion)
-        contenido.addView(espacio(10))
-
+    private fun herramientas() {
+        contenido.addView(etiqueta("HERRAMIENTAS", 25f, blanco, true))
         contenido.addView(
-            boton("ACTUALIZAR BIBLIOTECA", {
-                mostrarSeccion("Juegos")
-            })
+            etiqueta("CENTRO DE ACCESOS GAMING", 10f, cyan, true)
+        )
+        contenido.addView(espacio(0, 13))
+
+        val elementos = listOf(
+            "▦  BIBLIOTECA DE JUEGOS" to { mostrar("Juegos") },
+            "+  AÑADIR APLICACIÓN" to { selector() },
+            "↻  ACTUALIZAR BIBLIOTECA" to { mostrar("Juegos") },
+            "⚙  CONFIGURACIÓN" to { mostrar("Ajustes") }
+        )
+
+        elementos.forEach { elemento ->
+            val tarjeta = panelVertical()
+            tarjeta.addView(
+                boton(elemento.first, elemento.second, true)
+            )
+            contenido.addView(tarjeta)
+            contenido.addView(espacio(0, 9))
+        }
+    }
+
+    private fun ajustes() {
+        contenido.addView(etiqueta("AJUSTES", 25f, blanco, true))
+        contenido.addView(espacio(0, 12))
+
+        val tarjeta = panelVertical()
+        tarjeta.addView(etiqueta("✦ XARENA GAMING", 19f, cyan, true))
+        tarjeta.addView(espacio(0, 7))
+        tarjeta.addView(
+            etiqueta("Centro de juegos para Android", 13f, blanco)
+        )
+        tarjeta.addView(etiqueta("Versión 2.0", 11f, gris))
+        tarjeta.addView(espacio(0, 12))
+        tarjeta.addView(
+            etiqueta("Diseñado para funcionar sin conexión.", 12f, gris)
+        )
+        contenido.addView(tarjeta)
+        contenido.addView(espacio(0, 10))
+        contenido.addView(
+            boton("VOLVER AL INICIO", { mostrar("Inicio") }, true)
         )
     }
 
-    private fun actualizarIndicadores() {
-
-        val bateria = registerReceiver(
+    private fun actualizarEstado() {
+        val datos = registerReceiver(
             null,
             IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         )
 
-        val nivel = bateria?.getIntExtra("level", -1) ?: -1
-        val escala = bateria?.getIntExtra("scale", 100) ?: 100
+        val nivel = datos?.getIntExtra("level", -1) ?: -1
+        val escala = datos?.getIntExtra("scale", 100) ?: 100
 
         val porcentaje = if (nivel >= 0 && escala > 0) {
             nivel * 100 / escala
@@ -615,7 +620,7 @@ class MainActivity : Activity() {
             -1
         }
 
-        estadoBateria.text =
+        bateriaTexto.text =
             if (porcentaje >= 0) "$porcentaje %" else "No disponible"
 
         val administrador =
@@ -624,32 +629,25 @@ class MainActivity : Activity() {
         val memoria = ActivityManager.MemoryInfo()
         administrador.getMemoryInfo(memoria)
 
-        val disponible =
-            memoria.availMem / (1024.0 * 1024.0 * 1024.0)
-
-        estadoMemoria.text = String.format("%.1f GB", disponible)
+        val gb = memoria.availMem / (1024.0 * 1024.0 * 1024.0)
+        ramTexto.text = String.format("%.1f GB", gb)
     }
 
     private fun obtenerJuegos(): List<ResolveInfo> {
-
-        val intent = Intent(Intent.ACTION_MAIN)
-        intent.addCategory(Intent.CATEGORY_LAUNCHER)
+        val intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
 
         val manuales = preferencias
             .getStringSet("juegos_manuales", emptySet())
             ?.toSet() ?: emptySet()
 
-        return packageManager
-            .queryIntentActivities(intent, 0)
-            .filter {
-                it.activityInfo.packageName != packageName
-            }
-            .distinctBy {
-                it.activityInfo.packageName
-            }
+        return packageManager.queryIntentActivities(intent, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .filter {
                 it.activityInfo.applicationInfo.category ==
-                    ApplicationInfo.CATEGORY_GAME ||
+                    android.content.pm.ApplicationInfo.CATEGORY_GAME ||
                     manuales.contains(it.activityInfo.packageName)
             }
             .sortedBy {
@@ -658,46 +656,48 @@ class MainActivity : Activity() {
     }
 
     private fun abrirJuego(paquete: String) {
-
         val abrir = packageManager.getLaunchIntentForPackage(paquete)
 
         if (abrir != null) {
-            startActivity(abrir)
+            try {
+                startActivity(abrir)
+            } catch (_: Exception) {
+                Toast.makeText(
+                    this,
+                    "No se pudo iniciar el juego.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         } else {
             Toast.makeText(
                 this,
-                "No se pudo abrir el juego",
+                "No se encontró la aplicación.",
                 Toast.LENGTH_SHORT
             ).show()
         }
     }
 
     private fun quitarJuego(paquete: String) {
-
-        val manuales = preferencias
+        val lista = preferencias
             .getStringSet("juegos_manuales", emptySet())
             ?.toMutableSet() ?: mutableSetOf()
 
-        manuales.remove(paquete)
+        lista.remove(paquete)
 
         preferencias.edit()
-            .putStringSet("juegos_manuales", manuales)
+            .putStringSet("juegos_manuales", lista)
             .apply()
     }
 
-    private fun mostrarSelectorJuegos() {
-
-        val intent = Intent(Intent.ACTION_MAIN)
-        intent.addCategory(Intent.CATEGORY_LAUNCHER)
+    private fun selector() {
+        val intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
 
         val aplicaciones = packageManager
             .queryIntentActivities(intent, 0)
-            .filter {
-                it.activityInfo.packageName != packageName
-            }
-            .distinctBy {
-                it.activityInfo.packageName
-            }
+            .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .sortedBy {
                 it.loadLabel(packageManager).toString().lowercase()
             }
@@ -716,27 +716,26 @@ class MainActivity : Activity() {
         }.toTypedArray()
 
         AlertDialog.Builder(this)
-            .setTitle("Selecciona un juego")
+            .setTitle("Añadir juego o aplicación")
             .setItems(nombres) { _, posicion ->
-
                 val paquete =
                     aplicaciones[posicion].activityInfo.packageName
 
-                val manuales = preferencias
+                val lista = preferencias
                     .getStringSet("juegos_manuales", emptySet())
                     ?.toMutableSet() ?: mutableSetOf()
 
-                manuales.add(paquete)
+                lista.add(paquete)
 
                 preferencias.edit()
-                    .putStringSet("juegos_manuales", manuales)
+                    .putStringSet("juegos_manuales", lista)
                     .apply()
 
-                mostrarSeccion(seccionActual)
+                mostrar(seccion)
 
                 Toast.makeText(
                     this,
-                    "Juego añadido a XARENA",
+                    "Añadido a XARENA",
                     Toast.LENGTH_SHORT
                 ).show()
             }
