@@ -15,8 +15,8 @@ import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val fondo = Color.rgb(4, 10, 25)
-    private val panel = Color.rgb(12, 25, 48)
+    private val fondo = Color.rgb(4, 9, 22)
+    private val panel = Color.rgb(13, 26, 48)
     private val azul = Color.rgb(0, 145, 255)
     private val celeste = Color.rgb(0, 205, 255)
     private val blanco = Color.WHITE
@@ -28,11 +28,14 @@ class MainActivity : Activity() {
         getSharedPreferences("xarena_juegos", MODE_PRIVATE)
     }
 
-    private fun forma(color: Int, radio: Float): GradientDrawable {
+    private fun dp(valor: Int): Int =
+        (valor * resources.displayMetrics.density).toInt()
+
+    private fun fondoRedondeado(color: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            cornerRadius = radio
-            setStroke(1, Color.rgb(20, 85, 155))
+            cornerRadius = dp(18).toFloat()
+            setStroke(dp(1), Color.rgb(25, 85, 145))
         }
     }
 
@@ -57,11 +60,11 @@ class MainActivity : Activity() {
     ): TextView {
         return TextView(this).apply {
             text = contenido
-            textSize = 14f
+            textSize = 13f
             setTextColor(blanco)
             gravity = Gravity.CENTER
-            setPadding(12, 13, 12, 13)
-            background = forma(Color.rgb(12, 65, 125), 18f)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = fondoRedondeado(Color.rgb(12, 68, 130))
             setOnClickListener { accion() }
         }
     }
@@ -86,8 +89,8 @@ class MainActivity : Activity() {
         val menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(10, 16, 10, 16)
-            background = forma(Color.rgb(7, 19, 42), 0f)
+            setPadding(dp(12), dp(18), dp(12), dp(18))
+            setBackgroundColor(Color.rgb(7, 17, 36))
         }
 
         menu.layoutParams = LinearLayout.LayoutParams(
@@ -95,19 +98,19 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT
         )
 
-        val logo = texto("X", 38f, celeste, true)
-        logo.gravity = Gravity.CENTER
-        menu.addView(logo)
+        menu.addView(texto("✦", 36f, celeste, true).apply {
+            gravity = Gravity.CENTER
+        })
 
-        val nombre = texto("XARENA", 21f, blanco, true)
-        nombre.gravity = Gravity.CENTER
-        menu.addView(nombre)
+        menu.addView(texto("XARENA", 21f, blanco, true).apply {
+            gravity = Gravity.CENTER
+        })
 
-        val gaming = texto("GAMING", 16f, celeste, true)
-        gaming.gravity = Gravity.CENTER
-        menu.addView(gaming)
+        menu.addView(texto("GAMING", 14f, celeste, true).apply {
+            gravity = Gravity.CENTER
+        })
 
-        menu.addView(espacio(25))
+        menu.addView(espacio(35))
 
         menu.addView(boton("⌂  Inicio") {
             cargarJuegos()
@@ -115,7 +118,7 @@ class MainActivity : Activity() {
 
         menu.addView(espacio(12))
 
-        menu.addView(boton("🎮  Mis juegos") {
+        menu.addView(boton("🎮  Biblioteca") {
             cargarJuegos()
         })
 
@@ -133,7 +136,7 @@ class MainActivity : Activity() {
 
         val contenido = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 16, 22, 16)
+            setPadding(dp(22), dp(15), dp(22), dp(15))
         }
 
         contenido.layoutParams = LinearLayout.LayoutParams(
@@ -147,73 +150,68 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val titulo = texto("Juega sin límites", 25f, blanco, true)
         encabezado.addView(
-            titulo,
+            texto("MI BIBLIOTECA", 25f, blanco, true),
             LinearLayout.LayoutParams(0, dp(48), 1f)
         )
 
         encabezado.addView(
-            texto("XARENA GAMING  ⚡", 15f, celeste, true)
+            texto("● SISTEMA ACTIVO", 12f, celeste, true)
         )
 
         contenido.addView(encabezado)
 
-        contenido.addView(espacio(12))
+        contenido.addView(espacio(10))
 
-        val destacado = LinearLayout(this).apply {
+        val banner = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 16, 22, 16)
-            background = forma(Color.rgb(10, 37, 76), 22f)
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+            background = fondoRedondeado(Color.rgb(9, 39, 79))
         }
 
-        destacado.addView(
-            texto("TU CENTRO DE JUEGOS", 13f, celeste, true)
+        banner.addView(
+            texto("TU ZONA DE JUEGO", 12f, celeste, true)
         )
 
-        destacado.addView(espacio(5))
+        banner.addView(espacio(5))
 
-        destacado.addView(
-            texto("Prepara tu próxima partida", 25f, blanco, true)
+        banner.addView(
+            texto("Todos tus juegos en un solo lugar", 22f, blanco, true)
         )
 
-        destacado.addView(
-            texto(
-                "Tus juegos instalados, organizados en un solo lugar.",
-                14f,
-                Color.LTGRAY
-            )
+        banner.addView(
+            texto("Organiza tu biblioteca y entra a jugar.", 13f, Color.LTGRAY)
         )
 
         contenido.addView(
-            destacado,
+            banner,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(112)
+                dp(105)
             )
         )
 
-        contenido.addView(espacio(15))
+        contenido.addView(espacio(16))
 
-        val filaTitulo = LinearLayout(this).apply {
+        val fila = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        filaTitulo.addView(
-            texto("MIS JUEGOS", 21f, blanco, true),
-            LinearLayout.LayoutParams(0, dp(40), 1f)
+        fila.addView(
+            texto("JUEGOS INSTALADOS", 19f, blanco, true),
+            LinearLayout.LayoutParams(0, dp(38), 1f)
         )
 
-        filaTitulo.addView(
-            boton("Añadir juego") {
+        fila.addView(
+            boton("+ Añadir") {
                 mostrarSelectorJuegos()
             }
         )
 
-        contenido.addView(filaTitulo)
+        contenido.addView(fila)
 
-        contador = texto("Buscando juegos...", 13f, celeste)
+        contador = texto("Buscando juegos...", 12f, celeste)
         contenido.addView(contador)
 
         contenido.addView(espacio(8))
@@ -238,30 +236,16 @@ class MainActivity : Activity() {
             )
         )
 
-        contenido.addView(espacio(12))
+        contenido.addView(espacio(8))
 
-        val pie = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        val herramientas = texto(
-            "HERRAMIENTAS DE XARENA",
-            14f,
-            celeste,
-            true
+        contenido.addView(
+            texto(
+                "XARENA GAMING  •  TU CENTRO DE JUEGOS",
+                11f,
+                Color.GRAY,
+                true
+            )
         )
-
-        pie.addView(
-            herramientas,
-            LinearLayout.LayoutParams(0, dp(35), 1f)
-        )
-
-        pie.addView(
-            texto("Más funciones en desarrollo", 12f, Color.LTGRAY)
-        )
-
-        contenido.addView(pie)
 
         principal.addView(menu)
         principal.addView(contenido)
@@ -269,14 +253,22 @@ class MainActivity : Activity() {
         setContentView(principal)
     }
 
-    private fun cargarJuegos() {
+    private fun espacio(valor: Int): TextView {
+        return TextView(this).apply {
+            height = dp(valor)
+        }
+    }
 
-        listaJuegos.removeAllViews()
+    private fun obtenerJuegos(): List<ResolveInfo> {
 
         val intent = Intent(Intent.ACTION_MAIN)
         intent.addCategory(Intent.CATEGORY_LAUNCHER)
 
-        val aplicaciones = packageManager
+        val manuales = preferencias
+            .getStringSet("juegos_manuales", emptySet())
+            ?.toSet() ?: emptySet()
+
+        return packageManager
             .queryIntentActivities(intent, 0)
             .filter {
                 it.activityInfo.packageName != packageName
@@ -284,35 +276,36 @@ class MainActivity : Activity() {
             .distinctBy {
                 it.activityInfo.packageName
             }
+            .filter {
+                it.activityInfo.applicationInfo.category ==
+                    ApplicationInfo.CATEGORY_GAME ||
+                    manuales.contains(it.activityInfo.packageName)
+            }
+            .sortedBy {
+                it.loadLabel(packageManager).toString().lowercase()
+            }
+    }
 
-        val agregados = preferencias
-            .getStringSet("juegos_manuales", emptySet())
-            ?.toSet() ?: emptySet()
+    private fun cargarJuegos() {
 
-        val juegos = aplicaciones.filter { app ->
-            app.activityInfo.applicationInfo.category ==
-                ApplicationInfo.CATEGORY_GAME ||
-                agregados.contains(app.activityInfo.packageName)
-        }.sortedBy {
-            it.loadLabel(packageManager).toString().lowercase()
-        }
+        listaJuegos.removeAllViews()
+
+        val juegos = obtenerJuegos()
 
         contador.text = "${juegos.size} juegos en tu biblioteca"
 
         if (juegos.isEmpty()) {
             val mensaje = texto(
-                "Todavía no hay juegos en tu biblioteca.\nPulsa «Añadir juego» para comenzar.",
+                "Tu biblioteca está vacía.\nAñade tus juegos para comenzar.",
                 17f,
                 Color.LTGRAY
             )
-            mensaje.setPadding(20, 20, 20, 20)
+            mensaje.setPadding(dp(20), dp(20), dp(20), dp(20))
             listaJuegos.addView(mensaje)
             return
         }
 
-        for (juego in juegos) {
-            crearTarjeta(juego)
-        }
+        juegos.forEach { crearTarjeta(it) }
     }
 
     private fun crearTarjeta(juego: ResolveInfo) {
@@ -323,15 +316,12 @@ class MainActivity : Activity() {
         val tarjeta = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(12, 14, 12, 14)
-            background = forma(panel, 20f)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = fondoRedondeado(panel)
         }
 
-        val parametros = LinearLayout.LayoutParams(
-            dp(155),
-            dp(170)
-        )
-        parametros.setMargins(6, 5, 12, 5)
+        val parametros = LinearLayout.LayoutParams(dp(165), dp(185))
+        parametros.setMargins(dp(5), dp(5), dp(12), dp(5))
         tarjeta.layoutParams = parametros
 
         val icono = ImageView(this).apply {
@@ -341,37 +331,68 @@ class MainActivity : Activity() {
 
         tarjeta.addView(
             icono,
-            LinearLayout.LayoutParams(dp(65), dp(65))
+            LinearLayout.LayoutParams(dp(68), dp(68))
         )
-
-        tarjeta.addView(espacio(10))
-
-        val titulo = texto(nombre, 15f, blanco, true)
-        titulo.gravity = Gravity.CENTER
-        titulo.maxLines = 2
-
-        tarjeta.addView(titulo)
 
         tarjeta.addView(espacio(8))
 
         tarjeta.addView(
-            texto("Toca para jugar", 11f, celeste)
+            texto(nombre, 15f, blanco, true).apply {
+                gravity = Gravity.CENTER
+                maxLines = 2
+            }
         )
 
-        tarjeta.setOnClickListener {
-            val abrir = packageManager.getLaunchIntentForPackage(paquete)
-            if (abrir != null) {
-                startActivity(abrir)
-            } else {
-                Toast.makeText(
-                    this,
-                    "No se pudo abrir el juego",
-                    Toast.LENGTH_SHORT
-                ).show()
+        tarjeta.addView(espacio(8))
+
+        tarjeta.addView(
+            boton("ABRIR JUEGO") {
+                abrirJuego(paquete)
             }
+        )
+
+        tarjeta.setOnLongClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Administrar juego")
+                .setMessage("¿Quieres quitar $nombre de tu biblioteca?")
+                .setPositiveButton("Quitar") { _, _ ->
+                    quitarJuego(paquete)
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+            true
         }
 
         listaJuegos.addView(tarjeta)
+    }
+
+    private fun abrirJuego(paquete: String) {
+        val abrir = packageManager.getLaunchIntentForPackage(paquete)
+
+        if (abrir != null) {
+            startActivity(abrir)
+        } else {
+            Toast.makeText(
+                this,
+                "No se pudo abrir el juego",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun quitarJuego(paquete: String) {
+
+        val manuales = preferencias
+            .getStringSet("juegos_manuales", emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+
+        manuales.remove(paquete)
+
+        preferencias.edit()
+            .putStringSet("juegos_manuales", manuales)
+            .apply()
+
+        cargarJuegos()
     }
 
     private fun mostrarSelectorJuegos() {
@@ -391,27 +412,27 @@ class MainActivity : Activity() {
                 it.loadLabel(packageManager).toString().lowercase()
             }
 
+        if (aplicaciones.isEmpty()) return
+
         val nombres = aplicaciones.map {
             it.loadLabel(packageManager).toString()
         }.toTypedArray()
 
-        if (aplicaciones.isEmpty()) return
-
         AlertDialog.Builder(this)
-            .setTitle("Añadir un juego")
+            .setTitle("Selecciona un juego")
             .setItems(nombres) { _, posicion ->
 
                 val paquete =
                     aplicaciones[posicion].activityInfo.packageName
 
-                val actuales = preferencias
+                val manuales = preferencias
                     .getStringSet("juegos_manuales", emptySet())
                     ?.toMutableSet() ?: mutableSetOf()
 
-                actuales.add(paquete)
+                manuales.add(paquete)
 
                 preferencias.edit()
-                    .putStringSet("juegos_manuales", actuales)
+                    .putStringSet("juegos_manuales", manuales)
                     .apply()
 
                 cargarJuegos()
@@ -425,15 +446,4 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null)
             .show()
     }
-
-    private fun espacio(dp: Int): TextView {
-        return TextView(this).apply {
-            height = dp(dp)
-        }
-    }
-
-    private fun dp(valor: Int): Int {
-        return (valor * resources.displayMetrics.density).toInt()
-    }
 }
-
