@@ -63,11 +63,11 @@ class MainActivity : Activity() {
     ): TextView {
         return TextView(this).apply {
             text = contenido
-            textSize = 12f
+            textSize = 13f
             setTextColor(blanco)
             gravity = Gravity.CENTER
-            setPadding(dp(9), dp(7), dp(9), dp(7))
-            background = forma(Color.rgb(13, 75, 145), 20)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = forma(Color.rgb(13, 75, 145), 22)
             setOnClickListener { accion() }
         }
     }
@@ -95,6 +95,8 @@ class MainActivity : Activity() {
             setBackgroundColor(fondo)
         }
 
+        // MENÚ LATERAL
+
         val menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -108,48 +110,48 @@ class MainActivity : Activity() {
         )
 
         menu.addView(
-            texto("✦", 32f, celeste, true).apply {
+            texto("✦", 35f, celeste, true).apply {
                 gravity = Gravity.CENTER
             }
         )
 
         menu.addView(
-            texto("XARENA", 18f, blanco, true).apply {
+            texto("XARENA", 19f, blanco, true).apply {
                 gravity = Gravity.CENTER
             }
         )
 
         menu.addView(
-            texto("GAMING", 13f, celeste, true).apply {
+            texto("GAMING", 14f, celeste, true).apply {
                 gravity = Gravity.CENTER
             }
         )
 
-        menu.addView(espacio(22))
+        menu.addView(espacio(24))
 
         menu.addView(boton("⌂  Inicio") {
             cargarJuegos()
         })
 
-        menu.addView(espacio(9))
+        menu.addView(espacio(10))
 
         menu.addView(boton("🎮  Biblioteca") {
             cargarJuegos()
         })
 
-        menu.addView(espacio(9))
+        menu.addView(espacio(10))
 
         menu.addView(boton("+  Añadir juego") {
             mostrarSelectorJuegos()
         })
 
-        menu.addView(espacio(9))
+        menu.addView(espacio(10))
 
         menu.addView(boton("↻  Actualizar") {
             cargarJuegos()
         })
 
-        menu.addView(espacio(9))
+        menu.addView(espacio(10))
 
         menu.addView(boton("⚙  Ajustes") {
             AlertDialog.Builder(this)
@@ -161,9 +163,11 @@ class MainActivity : Activity() {
                 .show()
         })
 
+        // CONTENIDO PRINCIPAL
+
         val contenido = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(17), dp(9), dp(17), dp(8))
+            setPadding(dp(20), dp(10), dp(20), dp(12))
         }
 
         contenido.layoutParams = LinearLayout.LayoutParams(
@@ -172,38 +176,45 @@ class MainActivity : Activity() {
             1f
         )
 
+        // ENCABEZADO
+
         val encabezado = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
         encabezado.addView(
-            texto("MI BIBLIOTECA", 22f, blanco, true),
-            LinearLayout.LayoutParams(0, dp(36), 1f)
+            texto("MI BIBLIOTECA", 23f, blanco, true),
+            LinearLayout.LayoutParams(0, dp(38), 1f)
         )
 
         encabezado.addView(
-            texto("● SISTEMA ACTIVO", 11f, celeste, true)
+            texto("● BIBLIOTECA LOCAL", 11f, celeste, true)
         )
 
         contenido.addView(encabezado)
-        contenido.addView(espacio(7))
+        contenido.addView(espacio(10))
+
+        // BANNER
 
         val banner = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(9), dp(16), dp(9))
-            background = forma(Color.rgb(10, 39, 77), 18)
+            setPadding(dp(19), dp(11), dp(19), dp(11))
+            background = forma(Color.rgb(10, 39, 77), 20)
+            elevation = dp(3).toFloat()
         }
 
         banner.addView(
-            texto("TU ZONA DE JUEGO", 11f, celeste, true)
+            texto("TU ZONA DE JUEGO", 12f, celeste, true)
         )
+
+        banner.addView(espacio(3))
 
         banner.addView(
             texto(
                 "Todos tus juegos en un solo lugar",
-                19f,
+                21f,
                 blanco,
                 true
             )
@@ -212,7 +223,7 @@ class MainActivity : Activity() {
         banner.addView(
             texto(
                 "Organiza tu biblioteca y entra a jugar.",
-                12f,
+                13f,
                 Color.LTGRAY
             )
         )
@@ -221,11 +232,13 @@ class MainActivity : Activity() {
             banner,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(82)
+                dp(94)
             )
         )
 
-        contenido.addView(espacio(8))
+        contenido.addView(espacio(13))
+
+        // TÍTULO DE LA BIBLIOTECA
 
         val fila = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -233,8 +246,8 @@ class MainActivity : Activity() {
         }
 
         fila.addView(
-            texto("JUEGOS INSTALADOS", 17f, blanco, true),
-            LinearLayout.LayoutParams(0, dp(30), 1f)
+            texto("TUS JUEGOS", 19f, blanco, true),
+            LinearLayout.LayoutParams(0, dp(35), 1f)
         )
 
         fila.addView(
@@ -245,14 +258,17 @@ class MainActivity : Activity() {
 
         contenido.addView(fila)
 
-        contador = texto("Buscando juegos...", 11f, celeste)
+        contador = texto("Buscando juegos...", 12f, celeste)
         contenido.addView(contador)
 
-        contenido.addView(espacio(4))
+        contenido.addView(espacio(8))
+
+        // ÁREA DESLIZABLE
 
         val desplazamiento = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
+            setPadding(0, dp(3), dp(4), dp(5))
         }
 
         listaJuegos = LinearLayout(this).apply {
@@ -339,17 +355,30 @@ class MainActivity : Activity() {
         val tarjeta = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(9), dp(7), dp(9), dp(7))
-            background = forma(tarjetaFondo, 15)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = forma(tarjetaFondo, 18)
+            elevation = dp(4).toFloat()
         }
 
         val parametros = LinearLayout.LayoutParams(
-            dp(142),
-            dp(132)
+            dp(190),
+            dp(174)
         )
 
-        parametros.setMargins(dp(4), dp(3), dp(8), dp(3))
+        parametros.setMargins(dp(5), dp(4), dp(10), dp(8))
         tarjeta.layoutParams = parametros
+
+        // ETIQUETA
+
+        tarjeta.addView(
+            texto("JUEGO INSTALADO", 9f, celeste, true).apply {
+                gravity = Gravity.CENTER
+            }
+        )
+
+        tarjeta.addView(espacio(5))
+
+        // ICONO
 
         val icono = ImageView(this).apply {
             setImageDrawable(juego.loadIcon(packageManager))
@@ -358,19 +387,27 @@ class MainActivity : Activity() {
 
         tarjeta.addView(
             icono,
-            LinearLayout.LayoutParams(dp(43), dp(43))
+            LinearLayout.LayoutParams(dp(58), dp(58))
         )
 
-        tarjeta.addView(espacio(4))
+        tarjeta.addView(espacio(6))
+
+        // NOMBRE
 
         tarjeta.addView(
-            texto(nombre, 13f, blanco, true).apply {
+            texto(nombre, 14f, blanco, true).apply {
                 gravity = Gravity.CENTER
                 maxLines = 2
-            }
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(37)
+            )
         )
 
         tarjeta.addView(espacio(5))
+
+        // BOTÓN DE APERTURA
 
         tarjeta.addView(
             boton("▶  ABRIR JUEGO") {
@@ -378,9 +415,11 @@ class MainActivity : Activity() {
             },
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(30)
+                dp(36)
             )
         )
+
+        // ADMINISTRACIÓN
 
         tarjeta.setOnLongClickListener {
             AlertDialog.Builder(this)
