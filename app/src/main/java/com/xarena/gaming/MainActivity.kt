@@ -81,7 +81,6 @@ class MainActivity : Activity() {
                 if (seleccionado) azul else panelClaro,
                 22
             )
-            isClickable = true
             setOnClickListener { accion() }
         }
     }
@@ -243,7 +242,7 @@ class MainActivity : Activity() {
         }
 
         destacado.addView(
-            texto("✦  XARENA GAME SPACE", 12f, celeste, true)
+            texto("✦ XARENA GAME SPACE", 12f, celeste, true)
         )
         destacado.addView(espacio(9))
         destacado.addView(
@@ -271,7 +270,7 @@ class MainActivity : Activity() {
         destacado.addView(
             boton(
                 if (juegos.isEmpty()) "+ AÑADIR JUEGO"
-                else "▶  INICIAR ${juegos.first().loadLabel(packageManager)}",
+                else "▶ INICIAR ${juegos.first().loadLabel(packageManager)}",
                 {
                     if (juegos.isEmpty()) {
                         mostrarSelectorJuegos()
@@ -328,14 +327,14 @@ class MainActivity : Activity() {
         }
 
         perfil.addView(
-            texto("◈  $perfilActual", 16f, celeste, true),
+            texto("◈ $perfilActual", 16f, celeste, true),
             LinearLayout.LayoutParams(0, dp(42), 1f)
         )
 
         perfil.addView(
-            boton("CONFIGURAR") {
+            boton("CONFIGURAR", {
                 mostrarSeccion("X-Boost")
-            }
+            })
         )
 
         contenido.addView(perfil)
@@ -370,9 +369,9 @@ class MainActivity : Activity() {
 
         contenido.addView(espacio(10))
         contenido.addView(
-            boton("VER TODA LA BIBLIOTECA  →") {
+            boton("VER TODA LA BIBLIOTECA →", {
                 mostrarSeccion("Juegos")
-            }
+            })
         )
     }
 
@@ -385,7 +384,9 @@ class MainActivity : Activity() {
         contenido.addView(espacio(12))
 
         contenido.addView(
-            boton("+ AÑADIR JUEGO", { mostrarSelectorJuegos() }, true)
+            boton("+ AÑADIR JUEGO", {
+                mostrarSelectorJuegos()
+            }, true)
         )
 
         contenido.addView(espacio(13))
@@ -504,9 +505,9 @@ class MainActivity : Activity() {
 
         perfiles.forEach { perfil ->
             val nombreBoton = when (perfil) {
-                "Ahorro" -> "◉  MODO AHORRO"
-                "Equilibrado" -> "◈  MODO EQUILIBRADO"
-                else -> "⚡  MODO RENDIMIENTO"
+                "Ahorro" -> "◉ MODO AHORRO"
+                "Equilibrado" -> "◈ MODO EQUILIBRADO"
+                else -> "⚡ MODO RENDIMIENTO"
             }
 
             panelPrincipal.addView(
@@ -549,15 +550,17 @@ class MainActivity : Activity() {
         contenido.addView(espacio(13))
 
         val herramientas = listOf(
-            "🎮  Mi biblioteca" to { mostrarSeccion("Juegos") },
-            "＋  Añadir juego" to { mostrarSelectorJuegos() },
-            "↻  Actualizar biblioteca" to { mostrarSeccion("Juegos") },
-            "⚙  Configuración" to { mostrarSeccion("Ajustes") }
+            "Mi biblioteca" to { mostrarSeccion("Juegos") },
+            "Añadir juego" to { mostrarSelectorJuegos() },
+            "Actualizar biblioteca" to { mostrarSeccion("Juegos") },
+            "Configuración" to { mostrarSeccion("Ajustes") }
         )
 
         herramientas.forEach { herramienta ->
             val tarjeta = crearPanel()
-            tarjeta.addView(boton(herramienta.first, herramienta.second, true))
+            tarjeta.addView(
+                boton(herramienta.first, herramienta.second, true)
+            )
             contenido.addView(tarjeta)
             contenido.addView(espacio(9))
         }
@@ -590,9 +593,9 @@ class MainActivity : Activity() {
         contenido.addView(espacio(10))
 
         contenido.addView(
-            boton("ACTUALIZAR BIBLIOTECA") {
+            boton("ACTUALIZAR BIBLIOTECA", {
                 mostrarSeccion("Juegos")
-            }
+            })
         )
     }
 
@@ -621,7 +624,8 @@ class MainActivity : Activity() {
         val memoria = ActivityManager.MemoryInfo()
         administrador.getMemoryInfo(memoria)
 
-        val disponible = memoria.availMem / (1024.0 * 1024.0 * 1024.0)
+        val disponible =
+            memoria.availMem / (1024.0 * 1024.0 * 1024.0)
 
         estadoMemoria.text = String.format("%.1f GB", disponible)
     }
