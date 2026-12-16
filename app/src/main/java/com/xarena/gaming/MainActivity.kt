@@ -18,7 +18,6 @@ class MainActivity : Activity() {
     private val fondo = Color.rgb(3, 9, 22)
     private val menuFondo = Color.rgb(7, 19, 39)
     private val tarjetaFondo = Color.rgb(14, 28, 51)
-    private val azul = Color.rgb(0, 115, 235)
     private val celeste = Color.rgb(0, 195, 255)
     private val blanco = Color.WHITE
 
@@ -32,7 +31,10 @@ class MainActivity : Activity() {
     private fun dp(valor: Int): Int =
         (valor * resources.displayMetrics.density).toInt()
 
-    private fun forma(color: Int, radio: Int = 16): GradientDrawable {
+    private fun forma(
+        color: Int,
+        radio: Int = 16
+    ): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
             cornerRadius = dp(radio).toFloat()
@@ -152,7 +154,9 @@ class MainActivity : Activity() {
         menu.addView(boton("⚙  Ajustes") {
             AlertDialog.Builder(this)
                 .setTitle("Ajustes de XARENA")
-                .setMessage("Las opciones de configuración estarán disponibles en una próxima actualización.")
+                .setMessage(
+                    "Las opciones de configuración estarán disponibles en una próxima actualización."
+                )
                 .setPositiveButton("Aceptar", null)
                 .show()
         })
@@ -197,11 +201,20 @@ class MainActivity : Activity() {
         )
 
         banner.addView(
-            texto("Todos tus juegos en un solo lugar", 19f, blanco, true)
+            texto(
+                "Todos tus juegos en un solo lugar",
+                19f,
+                blanco,
+                true
+            )
         )
 
         banner.addView(
-            texto("Organiza tu biblioteca y entra a jugar.", 12f, Color.LTGRAY)
+            texto(
+                "Organiza tu biblioteca y entra a jugar.",
+                12f,
+                Color.LTGRAY
+            )
         )
 
         contenido.addView(
@@ -240,11 +253,12 @@ class MainActivity : Activity() {
         val desplazamiento = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
+            gravity = Gravity.TOP
         }
 
         listaJuegos = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.TOP or Gravity.START
         }
 
         desplazamiento.addView(listaJuegos)
@@ -287,7 +301,9 @@ class MainActivity : Activity() {
                     manuales.contains(it.activityInfo.packageName)
             }
             .sortedBy {
-                it.loadLabel(packageManager).toString().lowercase()
+                it.loadLabel(packageManager)
+                    .toString()
+                    .lowercase()
             }
     }
 
@@ -297,7 +313,8 @@ class MainActivity : Activity() {
 
         val juegos = obtenerJuegos()
 
-        contador.text = "${juegos.size} juegos en tu biblioteca"
+        contador.text =
+            "${juegos.size} juegos en tu biblioteca"
 
         if (juegos.isEmpty()) {
             listaJuegos.addView(
@@ -369,7 +386,9 @@ class MainActivity : Activity() {
         tarjeta.setOnLongClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Administrar juego")
-                .setMessage("¿Quieres quitar $nombre de tu biblioteca?")
+                .setMessage(
+                    "¿Quieres quitar $nombre de tu biblioteca?"
+                )
                 .setPositiveButton("Quitar") { _, _ ->
                     quitarJuego(paquete)
                 }
@@ -383,7 +402,8 @@ class MainActivity : Activity() {
 
     private fun abrirJuego(paquete: String) {
 
-        val abrir = packageManager.getLaunchIntentForPackage(paquete)
+        val abrir =
+            packageManager.getLaunchIntentForPackage(paquete)
 
         if (abrir != null) {
             startActivity(abrir)
@@ -425,7 +445,9 @@ class MainActivity : Activity() {
                 it.activityInfo.packageName
             }
             .sortedBy {
-                it.loadLabel(packageManager).toString().lowercase()
+                it.loadLabel(packageManager)
+                    .toString()
+                    .lowercase()
             }
 
         if (aplicaciones.isEmpty()) return
