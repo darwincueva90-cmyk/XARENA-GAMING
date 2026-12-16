@@ -253,7 +253,6 @@ class MainActivity : Activity() {
         val desplazamiento = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             clipToPadding = false
-            gravity = Gravity.TOP
         }
 
         listaJuegos = LinearLayout(this).apply {
